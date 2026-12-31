@@ -76,9 +76,6 @@ func (f ItemSketchStringSerDe) SizeOfMany(mem []byte, offsetBytes int, numItems 
 // cross-language compatibility, it is the caller's responsibility to ensure
 // that the input string is encoded as valid UTF-8.
 func (f ItemSketchStringSerDe) SerializeOneToSlice(item string) []byte {
-	if len(item) == 0 {
-		return []byte{}
-	}
 	utf8len := len(item)
 	bytesOut := make([]byte, utf8len+4)
 	binary.LittleEndian.PutUint32(bytesOut, uint32(utf8len))

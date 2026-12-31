@@ -199,7 +199,7 @@ func TestItemSketchStringSerDe_SerializeOneToSlice(t *testing.T) {
 		{
 			name:     "empty string",
 			item:     "",
-			expected: []byte{},
+			expected: []byte{0, 0, 0, 0},
 		},
 		{
 			name: "single character",

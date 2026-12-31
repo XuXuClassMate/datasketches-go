@@ -985,6 +985,46 @@ func TestSerializeDeserializeString(t *testing.T) {
 	}
 }
 
+func TestSerializeDeserializeStringWithEmptyString(t *testing.T) {
+	comparator := common.ItemSketchStringComparator(false)
+	for _, items := range [][]string{
+		{""},
+		{"", ""},
+		{"", "a", "b"},
+		{"a", "b", ""},
+	} {
+		sk, err := NewKllItemsSketchWithDefault[string](comparator, common.ItemSketchStringSerDe{})
+		require.NoError(t, err)
+		for _, item := range items {
+			sk.Update(item)
+		}
+
+		slc, err := sk.ToSlice()
+		require.NoError(t, err)
+		size, err := sk.GetSerializedSizeBytes()
+		require.NoError(t, err)
+		assert.Equal(t, size, len(slc))
+
+		decoded, err := NewKllItemsSketchFromSlice[string](slc, comparator, common.ItemSketchStringSerDe{})
+		require.NoError(t, err)
+		assert.Equal(t, uint64(len(items)), decoded.GetN())
+
+		minV, err := decoded.GetMinItem()
+		require.NoError(t, err)
+		assert.Equal(t, "", minV)
+
+		maxV, err := decoded.GetMaxItem()
+		require.NoError(t, err)
+		expectedMax := ""
+		for _, item := range items {
+			if item > expectedMax {
+				expectedMax = item
+			}
+		}
+		assert.Equal(t, expectedMax, maxV)
+	}
+}
+
 func TestSerializeDeserializeFloat(t *testing.T) {
 	nArr := []int{0, 1, 10, 100, 1000, 10000, 100000, 1000000}
 	comparator := common.ItemSketchDoubleComparator(false)
